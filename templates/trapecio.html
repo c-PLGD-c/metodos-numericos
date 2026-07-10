@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Regla del Trapecio{% endblock %}
+
+{% block content %}
+<div class="panel">
+  <h1>Regla del Trapecio</h1>
+  <p class="subtitle">Aproxima la integral de f(x) en [a, b] dividiendo el intervalo en n subintervalos.</p>
+
+  <div class="field-row">
+    <div class="campo">
+      <label>f(x)</label>
+      <input type="text" id="funcion" placeholder="ej. x**2 + sen(x)">
+    </div>
+    <div class="campo">
+      <label>Límite inferior a</label>
+      <input type="number" step="any" id="a" placeholder="ej. 0">
+    </div>
+    <div class="campo">
+      <label>Límite superior b</label>
+      <input type="number" step="any" id="b" placeholder="ej. 2">
+    </div>
+    <div class="campo">
+      <label>Número de subintervalos n</label>
+      <input type="number" id="n" min="1" placeholder="ej. 6">
+    </div>
+  </div>
+
+  <button class="btn" onclick="calcularTrapecio()">Calcular</button>
+
+  <div id="resultado" style="display:none">
+    <h2>Tabla de valores</h2>
+    <div class="readout-wrap">
+      <table class="readout" id="tabla-trapecio">
+        <thead><tr><th>i</th><th>xi</th><th>f(xi)</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <div class="result-banner">
+      <span>h = <span id="h-out"></span></span>
+      <span class="value" id="integral-out"></span>
+    </div>
+
+    <h2>Gráfica</h2>
+    <canvas id="grafica" height="300"></canvas>
+  </div>
+
+  <div id="error" class="error-banner" style="display:none"></div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="{{ url_for('static', filename='js/integ_common.js') }}"></script>
+<script src="{{ url_for('static', filename='js/trapecio.js') }}"></script>
+{% endblock %}

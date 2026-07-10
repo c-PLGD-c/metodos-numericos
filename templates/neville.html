@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Neville-Aitken{% endblock %}
+
+{% block content %}
+<div class="panel">
+  <h1>Método de Neville-Aitken</h1>
+  <p class="subtitle">Evalúa el polinomio interpolador en un punto mediante el esquema recursivo triangular Q[i][j].</p>
+
+  <div class="field-row">
+    <div class="campo">
+      <label>Número de puntos</label>
+      <input type="number" id="npuntos" min="2" max="10" value="3" onchange="generarPuntos()">
+    </div>
+    <div class="campo">
+      <label>Evaluar en x =</label>
+      <input type="number" step="any" id="x_eval" placeholder="ej. 2.5" required>
+    </div>
+  </div>
+
+  <div id="puntos-grid"></div>
+
+  <button class="btn" onclick="calcularNeville()">Calcular</button>
+
+  <div id="resultado" style="display:none">
+    <h2>Tabla de Neville-Aitken (Q[i][j])</h2>
+    <div class="readout-wrap">
+      <table class="readout" id="tabla-neville">
+        <thead><tr id="thead-neville"></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <h2>Resultado</h2>
+    <div class="readout-wrap"><pre id="estimacion-out" class="readout"></pre></div>
+
+    <h2>Gráfica</h2>
+    <canvas id="grafica" height="300"></canvas>
+  </div>
+
+  <div id="error" class="error-banner" style="display:none"></div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="{{ url_for('static', filename='js/interp_common.js') }}"></script>
+<script src="{{ url_for('static', filename='js/neville.js') }}"></script>
+<script>generarPuntos();</script>
+{% endblock %}

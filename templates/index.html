@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Métodos Numéricos · Panel{% endblock %}
+{% block content %}
+  <div class="eyebrow">Panel de instrumentos</div>
+  <h1 class="page-title">Calculadora de Métodos Numéricos</h1>
+  <p class="page-sub">Selecciona un método. Cada módulo resuelve el problema mostrando la tabla de iteraciones paso a paso, igual que en el desarrollo manual.</p>
+
+  <div class="module-grid">
+    <a href="/raices/newton-raphson" class="module-card">
+      <div class="tag">Raíces de ecuaciones</div>
+      <h3>Newton-Raphson</h3>
+      <p>Encuentra la raíz de f(x)=0 trazando tangentes sucesivas.</p>
+    </a>
+
+    <a href="/raices/newton-modificado" class="module-card">
+      <div class="tag">Raíces de ecuaciones</div>
+      <h3>Newton Modificado</h3>
+      <p>Misma pendiente (f'(x₀)) en todas las iteraciones.</p>
+    </a>
+
+    <a href="/sel/jacobi" class="module-card">
+      <div class="tag">Sistemas lineales</div>
+      <h3>Jacobi</h3>
+      <p>Resolución iterativa de sistemas AX=B usando valores de la iteración anterior.</p>
+    </a>
+
+    <a href="/sel/gauss-seidel" class="module-card">
+      <div class="tag">Sistemas lineales</div>
+      <h3>Gauss-Seidel</h3>
+      <p>Variante con actualización inmediata dentro de la misma iteración.</p>
+    </a>
+
+    <a href="/sel/comparar" class="module-card">
+      <div class="tag">Sistemas lineales</div>
+      <h3>Comparar Jacobi vs Gauss-Seidel</h3>
+      <p>Resuelve el mismo sistema con ambos métodos y compara su velocidad de convergencia.</p>
+    </a>
+
+    <a href="/interpolacion/lagrange" class="module-card">
+      <div class="tag">Interpolación</div>
+      <h3>Lagrange</h3>
+      <p>Polinomio interpolador clásico mediante los términos L_i(x).</p>
+    </a>
+    <a href="/interpolacion/dif-divididas" class="module-card">
+      <div class="tag">Interpolación</div>
+      <h3>Diferencias Divididas de Newton</h3>
+      <p>Construye el polinomio mediante la tabla triangular de diferencias.</p>
+    </a>
+    <a href="/interpolacion/neville-aitken" class="module-card">
+      <div class="tag">Interpolación</div>
+      <h3>Neville-Aitken</h3>
+      <p>Evaluación puntual mediante el esquema recursivo triangular.</p>
+    </a>
+
+    <a href="/integracion/trapecio" class="module-card">
+      <div class="tag">Integración</div>
+      <h3>Regla del Trapecio</h3>
+      <p>Aproxima la integral dividiendo el área en trapecios sucesivos.</p>
+    </a>
+    <a href="/integracion/simpson" class="module-card">
+      <div class="tag">Integración</div>
+      <h3>Regla de Simpson</h3>
+      <p>Aproxima la integral usando parábolas sobre pares de subintervalos.</p>
+    </a>
+    <a href="/integracion/areas" class="module-card">
+      <div class="tag">Integración</div>
+      <h3>Áreas de Regiones Planas</h3>
+      <p>Área bajo una curva o entre dos curvas f(x) y g(x).</p>
+    </a>
+  </div>
+{% endblock %}

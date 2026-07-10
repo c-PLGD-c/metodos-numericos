@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Comparar Jacobi vs Gauss-Seidel{% endblock %}
+{% block content %}
+  <div class="eyebrow">Sistemas de ecuaciones lineales · Comparación</div>
+  <h1 class="page-title">Jacobi vs Gauss-Seidel</h1>
+  <p class="page-sub">
+    Resuelve el mismo sistema con ambos métodos y compara qué tan rápido converge cada uno.
+  </p>
+  <div class="panel">
+    <div class="panel-title">Tamaño del sistema</div>
+    <div class="field-row" style="grid-template-columns: 160px 1fr;">
+      <div>
+        <label for="tamano">Número de incógnitas (n)</label>
+        <input type="number" id="tamano" value="3" min="2" max="6" step="1">
+      </div>
+      <div style="display:flex; align-items:flex-end;">
+        <button class="btn" onclick="generarGrilla()">Generar matriz</button>
+      </div>
+    </div>
+    <div id="matriz-grid"></div>
+  </div>
+  <div class="panel">
+    <div class="panel-title">Parámetros de parada</div>
+    <div class="field-row">
+      <div>
+        <label for="tolerancia">Tolerancia (ε)</label>
+        <input type="number" id="tolerancia" value="0.001" step="any">
+      </div>
+      <div>
+        <label for="maxiter">Máx. iteraciones</label>
+        <input type="number" id="maxiter" value="100" step="1">
+      </div>
+      <div>
+        <label for="criterio">Criterio de parada</label>
+        <select id="criterio" style="width:100%; background:#0E1116; color:var(--text); border:1px solid var(--line); padding:10px; border-radius:3px; font-family:'IBM Plex Mono',monospace;">
+          <option value="absoluto">|x(r+1) - x(r)| ≤ ε</option>
+          <option value="relativo">|x(r+1) - x(r)| / |x(r+1)| ≤ ε</option>
+        </select>
+      </div>
+    </div>
+    <button class="btn" onclick="calcularComparacion()">Comparar métodos</button>
+  </div>
+  <div id="resultados"></div>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="{{ url_for('static', filename='js/sel_common.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/comparar_sel.js') }}"></script>
+  <script>generarGrilla();</script>
+{% endblock %}

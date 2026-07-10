@@ -1,0 +1,176 @@
+{% extends "base.html" %}
+{% block title %}Kepler — Órbitas satelitales{% endblock %}
+{% block content %}
+  <div class="eyebrow">Aplicaciones · Telecomunicaciones satelitales</div>
+  <h1 class="page-title">Ecuación de Kepler (Newton-Raphson)</h1>
+  <p class="page-sub">
+    M = E − e·sen(E). La posición de un satélite en su órbita depende de la
+    anomalía excéntrica <code>E</code>, que no se puede despejar
+    algebraicamente. Se resuelve con Newton-Raphson:
+    E<sub>n+1</sub> = E<sub>n</sub> − f(E<sub>n</sub>) / f'(E<sub>n</sub>).
+  </p>
+
+  <!-- Panel 0: contexto / explicación -->
+  <div class="panel">
+    <div class="panel-title">¿Qué estamos calculando?</div>
+    <p style="color:var(--text-dim); line-height:1.6;">
+      Para orientar una antena hacia un satélite, o para que un GPS calcule tu
+      ubicación, hace falta saber <b>dónde está el satélite en el espacio en
+      un instante dado</b>. Esa posición se obtiene resolviendo la Ecuación
+      de Kepler con Newton-Raphson (paneles 1 y 2) y luego se puede validar
+      contra un modelo de propagación real usado por la industria, SGP4
+      (panel 3).
+    </p>
+    <p style="color:var(--text-dim); line-height:1.6; margin-top:0.5rem;">
+      <b>¿Qué es un TLE?</b> Es un "Two-Line Element set": el formato estándar
+      con el que NORAD/CelesTrak publica la órbita de cada satélite catalogado,
+      en un instante de referencia llamado <i>epoch</i>. A partir de esas dos
+      líneas se puede predecir la posición futura del satélite.
+    </p>
+    <p style="color:var(--text-dim); line-height:1.6; margin-top:0.5rem;">
+      <b>Satélite de ejemplo — NOAA-20 (JPSS-1):</b> satélite meteorológico
+      polar de EE.UU. (NORAD 43013), lanzado en 2017. Orbita a ~824 km de
+      altitud en órbita heliosíncrona (pasa por el mismo punto de la Tierra
+      siempre a la misma hora solar), y se usa para pronóstico del tiempo y
+      monitoreo ambiental. Es un buen caso de prueba porque su excentricidad
+      es casi cero (órbita casi circular) y su TLE es público en CelesTrak.
+    </p>
+    <p style="color:var(--text-dim); line-height:1.6; margin-top:0.5rem;">
+      <b>¿Qué significa cada elemento orbital?</b>
+    </p>
+    <ul style="color:var(--text-dim); line-height:1.8; margin:0.25rem 0 0 1.2rem;">
+      <li><b>M</b> — anomalía media: posición angular "promedio" del satélite,
+        avanza de forma lineal con el tiempo (fácil de calcular, no es la
+        posición real).</li>
+      <li><b>e</b> — excentricidad: qué tan achatada es la elipse orbital
+        (0 = círculo perfecto; NOAA-20 ≈ 0.0002, casi circular).</li>
+      <li><b>i</b> — inclinación: ángulo entre el plano orbital y el plano
+        del ecuador terrestre.</li>
+      <li><b>Ω (RAAN)</b> — orientación del plano orbital alrededor del eje
+        de la Tierra.</li>
+      <li><b>ω (arg. de perigeo)</b> — orientación de la elipse dentro de su
+        propio plano orbital (dónde queda el punto más cercano a la Tierra).</li>
+    </ul>
+  </div>
+
+  <!-- Panel 1: resolver E directamente -->
+  <div class="panel">
+    <div class="panel-title">1. Resolver la anomalía excéntrica E</div>
+    <p style="color:var(--text-dim); font-size:0.85rem; margin-bottom:0.75rem;">
+      Dado M (dato que avanza con el tiempo) y e (dato fijo de la órbita),
+      Newton-Raphson encuentra E — el ángulo que realmente ubica al satélite
+      en su elipse.
+    </p>
+    <div class="field-row">
+      <div>
+        <label for="m_deg">M (anomalía media, °)</label>
+        <input type="number" id="m_deg" value="258.7291" step="any">
+      </div>
+      <div>
+        <label for="ecc">e (excentricidad)</label>
+        <input type="number" id="ecc" value="0.0002041" step="any">
+      </div>
+      <div>
+        <label for="tolerancia_k">Tolerancia (ε)</label>
+        <input type="number" id="tolerancia_k" value="0.0000000001" step="any">
+      </div>
+      <div>
+        <label for="maxiter_k">Máx. iteraciones</label>
+        <input type="number" id="maxiter_k" value="50" step="1">
+      </div>
+    </div>
+    <button class="btn" onclick="calcularKepler()">Resolver E</button>
+  </div>
+  <div id="resultados_kepler"></div>
+
+  <!-- Panel 2: posición orbital completa -->
+  <div class="panel">
+    <div class="panel-title">2. Posición orbital (elementos completos → ECI)</div>
+    <p style="color:var(--text-dim); font-size:0.85rem; margin-bottom:0.75rem;">
+      Con los 6 elementos orbitales completos (los mismos que trae cualquier
+      TLE) se ubica al satélite en un sistema de coordenadas fijo respecto a
+      la Tierra (ECI): un punto (x, y, z) en kilómetros, listo para calcular
+      hacia dónde apuntar una antena o pasarlo a latitud/longitud.
+    </p>
+    <div class="field-row">
+      <div>
+        <label for="a_km">a (semieje mayor, km)</label>
+        <input type="number" id="a_km" value="7205.034" step="any">
+      </div>
+      <div>
+        <label for="ecc2">e (excentricidad)</label>
+        <input type="number" id="ecc2" value="0.0002041" step="any">
+      </div>
+      <div>
+        <label for="i_deg">i (inclinación, °)</label>
+        <input type="number" id="i_deg" value="98.7724" step="any">
+      </div>
+      <div>
+        <label for="raan_deg">Ω (RAAN, °)</label>
+        <input type="number" id="raan_deg" value="35.6676" step="any">
+      </div>
+      <div>
+        <label for="argp_deg">ω (arg. perigeo, °)</label>
+        <input type="number" id="argp_deg" value="101.4114" step="any">
+      </div>
+      <div>
+        <label for="m_deg2">M (anomalía media, °)</label>
+        <input type="number" id="m_deg2" value="258.7291" step="any">
+      </div>
+    </div>
+    <button class="btn" onclick="calcularPosicion()">Calcular posición ECI</button>
+  </div>
+  <div id="resultados_posicion"></div>
+
+  <!-- Panel 3: comparar contra SGP4 real usando un TLE -->
+  <div class="panel">
+    <div class="panel-title">3. Validar contra SGP4 real (pegar TLE de 2 líneas)</div>
+    <p style="color:var(--text-dim); font-size:0.85rem; margin-bottom:0.75rem;">
+      SGP4 es el modelo que usa toda la industria (NORAD, apps de rastreo,
+      operadores de satélites) para propagar TLEs: además de resolver la
+      Ecuación de Kepler, corrige el achatamiento de la Tierra, el arrastre
+      atmosférico, etc. Aquí comparamos tu Newton-Raphson (modelo simple de
+      dos cuerpos) contra SGP4 real, en el mismo instante exacto, para medir
+      cuánto se pierde al ignorar esas perturbaciones.
+    </p>
+    <div class="field-row">
+      <div style="flex:1 1 100%;">
+        <label for="sat_nombre">Nombre del satélite (solo referencia)</label>
+        <input type="text" id="sat_nombre" value="NOAA-20 (JPSS-1)">
+      </div>
+      <div style="flex:1 1 100%;">
+        <label for="tle_line1">Línea 1</label>
+        <input type="text" id="tle_line1" value="1 43013U 17073A   26095.54221320  .00000118  00000+0  77049-4 0  9990">
+      </div>
+      <div style="flex:1 1 100%;">
+        <label for="tle_line2">Línea 2</label>
+        <input type="text" id="tle_line2" value="2 43013  98.7724  35.6676 0002041 101.4114 258.7291 14.19543446434165">
+      </div>
+    </div>
+    <button class="btn" onclick="compararTLE()">Comparar contra SGP4</button>
+  </div>
+  <div id="resultados_comparar"></div>
+
+  <!-- Panel 4: trayectoria orbital 3D -->
+  <div class="panel">
+    <div class="panel-title">4. Trayectoria orbital — Kepler vs SGP4 (1 vuelta completa)</div>
+    <p style="color:var(--text-dim); font-size:0.85rem; margin-bottom:0.75rem;">
+      Usa el mismo TLE del panel 3. Propaga los dos modelos a lo largo de una
+      órbita completa y grafica ambas trayectorias alrededor de la Tierra en 3D.
+      La diferencia real entre modelos es pequeña frente al tamaño de la
+      órbita, así que se incluye también una versión con la diferencia
+      amplificada solo para poder verla a simple vista.
+    </p>
+    <div class="field-row">
+      <div>
+        <label for="factor_amplificacion">Factor de amplificación visual</label>
+        <input type="number" id="factor_amplificacion" value="100" step="1" min="1">
+      </div>
+    </div>
+    <button class="btn" onclick="graficarTrayectoria()">Graficar trayectoria</button>
+  </div>
+  <div id="resultados_trayectoria"></div>
+
+  <script src="https://cdn.plot.ly/plotly-2.32.0.min.js"></script>
+  <script src="{{ url_for('static', filename='js/kepler.js') }}"></script>
+{% endblock %}

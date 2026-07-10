@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Newton Modificado{% endblock %}
+{% block content %}
+  <div class="eyebrow">Raíces de ecuaciones · Método 4</div>
+  <h1 class="page-title">Newton Modificado</h1>
+  <p class="page-sub">
+    x<sub>n+1</sub> = x<sub>n</sub> − f(x<sub>n</sub>) / f'(x<sub>0</sub>).
+    La derivada se evalúa <strong>siempre en x₀</strong>, evitando recalcularla en cada paso.
+    Ej: <code>exp(x-1) - 5*x**3</code>
+  </p>
+
+  <div class="panel">
+    <div class="panel-title">Parámetros de entrada</div>
+    <div class="field-row">
+      <div>
+        <label for="funcion">f(x)</label>
+        <input type="text" id="funcion" value="exp(x-1) - 5*x**3">
+      </div>
+      <div>
+        <label for="x0">x₀ (aproximación inicial)</label>
+        <input type="number" id="x0" value="9" step="any">
+      </div>
+      <div>
+        <label for="tolerancia">Tolerancia (ε)</label>
+        <input type="number" id="tolerancia" value="0.001" step="any">
+      </div>
+      <div>
+        <label for="maxiter">Máx. iteraciones</label>
+        <input type="number" id="maxiter" value="50" step="1">
+      </div>
+    </div>
+    <button class="btn" onclick="calcular()">Calcular raíz</button>
+  </div>
+
+  <div id="resultados"></div>
+
+  <script src="{{ url_for('static', filename='js/newton_modificado.js') }}"></script>
+{% endblock %}

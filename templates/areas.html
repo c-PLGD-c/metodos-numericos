@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Áreas de Regiones Planas{% endblock %}
+
+{% block content %}
+<div class="panel">
+  <h1>Áreas de Regiones Planas</h1>
+  <p class="subtitle">Caso I: área entre f(x), el eje X y las verticales x=a, x=b. Caso II: área entre f(x) y g(x). Se aproxima con Simpson.</p>
+
+  <div class="field-row">
+    <div class="campo">
+      <label>f(x)</label>
+      <input type="text" id="funcion" placeholder="ej. x**2">
+    </div>
+    <div class="campo">
+      <label>g(x) (opcional — Caso II)</label>
+      <input type="text" id="funcion2" placeholder="ej. x">
+    </div>
+    <div class="campo">
+      <label>Límite inferior a</label>
+      <input type="number" step="any" id="a" placeholder="ej. 0">
+    </div>
+    <div class="campo">
+      <label>Límite superior b</label>
+      <input type="number" step="any" id="b" placeholder="ej. 2">
+    </div>
+  </div>
+
+  <button class="btn" onclick="calcularArea()">Calcular</button>
+
+  <div id="resultado" style="display:none">
+    <div class="result-banner">
+      <span id="caso-out"></span>
+      <span class="value" id="area-out"></span>
+    </div>
+
+    <h2>Gráfica</h2>
+    <canvas id="grafica" height="300"></canvas>
+  </div>
+
+  <div id="error" class="error-banner" style="display:none"></div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="{{ url_for('static', filename='js/integ_common.js') }}"></script>
+<script src="{{ url_for('static', filename='js/areas.js') }}"></script>
+{% endblock %}
